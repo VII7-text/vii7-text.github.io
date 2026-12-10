@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Presentación · Auditoría Nimbus Logística · Juan Luis Navarro Giménez</title>
+<meta name="description" content="Presentación de la auditoría de ciberseguridad de Nimbus Logística: contexto, hallazgos, cadena de ataque y plan de remediación.">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#05080D;overflow:hidden}
+.stage{position:fixed;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}
+.deck{position:relative;width:1920px;height:1080px;transform-origin:center center;flex:none}
+.deck > section{position:absolute;inset:0;width:1920px;height:1080px}
+.deck > section:not(.on){display:none}
+.deck aside{display:none}
+x-shape{display:block}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+.ctrl{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(16px,env(safe-area-inset-left,0px));font:400 14px 'JetBrains Mono',Menlo,Consolas,monospace;color:#9FB0C2;background:#0B1119;border-top:1px solid #1F2B3A;box-sizing:border-box}
+.ctrl a,.ctrl button{color:#E6EEF6;font:inherit;background:none;border:1px solid #2E3D50;padding:6px 12px;cursor:pointer;text-decoration:none}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.ctrl .grp{display:flex;gap:8px;align-items:center}
+.notes{position:fixed;left:0;right:0;bottom:56px;max-height:34vh;overflow:auto;background:#0B1119;color:#D7E2EC;border-top:1px solid #1F2B3A;padding:14px max(16px,env(safe-area-inset-left,0px));font:400 15px/1.55 Inter,system-ui,sans-serif;box-sizing:border-box}
+.notes b{font-family:'JetBrains Mono',monospace;color:#4FD6C7;font-weight:400}
+@media (max-width:600px){.ctrl .hide-s{display:none}}
+:root{--ink:#0E1A2B;--night:#16283F;--paper:#F3F5F7;--soft:#D9E0E8;--mid:#566578;--teal:#1FB5A5;--crit:#C62F35;--high:#B36A00;--med:#1F6FB5;--low:#3F7A3B}
+body{font-family:'Inter',Arial,sans-serif}
+.deck > section{box-sizing:border-box;padding:128px 128px 160px;background:var(--paper);color:var(--ink);font-family:'Inter',Arial,sans-serif;counter-increment:page;display:flex;flex-direction:column}
+.deck > section.dark{background:var(--ink);color:var(--paper)}
+.deck > section::before{content:'Auditoría Nimbus Logística · escenario simulado';position:absolute;left:128px;bottom:64px;font-size:24px;color:var(--mid)}
+.deck > section::after{content:counter(page);position:absolute;right:128px;bottom:64px;font-size:24px;color:var(--mid)}
+.deck > section.cover::before,.deck > section.cover::after{content:none}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0}
+h1{font-size:112px;line-height:1.05}
+h2{font-size:64px;line-height:1.1;margin-bottom:48px}
+h3{font-size:36px;line-height:1.15;margin-bottom:14px}
+p{font-size:32px;line-height:1.35;margin:0}
+.eyebrow{font-size:28px;font-weight:600;color:var(--teal);margin-bottom:24px}
+.dark .eyebrow{color:#4FD6C7}
+.sub{color:var(--mid)}
+.dark .sub{color:#A9B8C9}
+.cards{display:flex;gap:32px}
+.cards.wrap{flex-wrap:wrap}
+.card{flex:1;border:2px solid var(--soft);border-radius:16px;padding:32px;background:#fff;box-sizing:border-box}
+.card p{font-size:28px}
+.dark .card{background:var(--night);border-color:#2B4666}
+.card.accent{border-color:var(--teal);background:#0F3A3C}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.stat{font-family:'Space Grotesk',Arial,sans-serif;font-size:168px;font-weight:700;line-height:1}
+.stat-label{font-size:36px;font-weight:600;margin-top:8px}
+.crit{color:var(--crit)}.high{color:var(--high)}.med{color:var(--med)}.low{color:var(--low)}
+.tag{font-size:26px;font-weight:600;color:#fff;background:var(--crit);border-radius:999px;padding:8px 24px;display:inline-block;margin-bottom:32px}
+.code{background:#0A1220;border-radius:16px;padding:32px;font-family:'Courier New',monospace;font-size:26px;line-height:1.5;color:#CFE3F5;margin:0}
+.lead{font-size:36px;line-height:1.35}
+table{width:100%;font-size:26px}
+table th{font-weight:600;text-align:left}
+ul{font-size:30px;line-height:1.4;margin:0;padding-left:0}
+ul li{margin-bottom:14px}
+.arrow{width:40px;height:28px;align-self:center;background:var(--teal)}
+
+.deck > section{position:absolute}
+.deck > section::after{content:attr(data-n)}
+.deck .tag{align-self:flex-start}
+.deck ul{padding-left:1.3em}
+</style>
+</head>
+<body>
+<div class="stage"><div class="deck" id="deck">
+<section data-n="1" id="cover" class="dark cover" style="justify-content:center">
+<p class="eyebrow">Proyecto de portfolio · Ciberseguridad</p>
+<h1>Auditoría de ciberseguridad</h1>
+<p class="lead sub" style="margin-top:32px">Nimbus Logística S.L., empresa ficticia</p>
+<p class="sub" style="margin-top:12px">Caja gris: de internet a administrador de dominio en cuatro pasos</p>
+<p class="sub" style="margin-top:96px;font-size:28px">Juan Luis Navarro Giménez · Júnior en ciberseguridad · Diciembre 2026</p>
+<aside>Buenas. Voy a presentar una auditoría de ciberseguridad de caja gris sobre una empresa ficticia, Nimbus Logística. Es un proyecto de portfolio: el escenario es simulado, pero el método, los hallazgos y las recomendaciones siguen lo que haría en un encargo real. Dura unos diez minutos.</aside>
+</section>
+<section data-n="2" id="contexto">
+<p class="eyebrow">Contexto y alcance</p>
+<h2>Una empresa de 85 usuarios con portal de clientes, VPN y Active Directory</h2>
+<div class="grid3">
+<div class="card"><h3>Qué se auditó</h3><p>Portal de seguimiento de envíos, VPN y correo web, red DMZ y red interna con dominio nimbus.local.</p></div>
+<div class="card"><h3>Cómo</h3><p>Caja gris: un usuario estándar del dominio y documentación básica de red. Metodología PTES.</p></div>
+<div class="card"><h3>Reglas</h3><p>Ventana nocturna, sin denegación de servicio ni ingeniería social, sin extraer datos reales.</p></div>
+</div>
+<p class="sub" style="margin-top:48px;font-size:28px">Escenario ficticio: IP del rango RFC 5737 y dominios .example.</p>
+<aside>Empiezo por el contexto. Nimbus Logística es una empresa ficticia con 85 usuarios, un portal web donde los clientes siguen sus envíos, acceso remoto por VPN y un dominio de Active Directory. Trabajé en caja gris: partía de un usuario estándar y de la documentación básica. Las reglas fijaban una ventana nocturna y excluían denegación de servicio e ingeniería social. Todo es simulado: las IP son de documentación.</aside>
+</section>
+<section data-n="3" id="metodo">
+<p class="eyebrow">Metodología</p>
+<h2>Seis fases, de reconocer la superficie a informar</h2>
+<div class="grid3">
+<div class="card"><h3>1 · Reconocimiento</h3><p>Nmap, whois, subfinder, Shodan</p></div>
+<div class="card"><h3>2 · Enumeración</h3><p>Nmap NSE, enum4linux-ng, Kerbrute, ldapsearch</p></div>
+<div class="card"><h3>3 · Vulnerabilidades</h3><p>Nessus Essentials, Nikto, Burp Suite Community</p></div>
+<div class="card"><h3>4 · Explotación</h3><p>sqlmap, Metasploit, Impacket, Hydra</p></div>
+<div class="card"><h3>5 · Post-explotación</h3><p>BloodHound, CrackMapExec, Mimikatz (solo laboratorio)</p></div>
+<div class="card"><h3>6 · Informe</h3><p>CVSS v3.1 y matriz MITRE ATT&amp;CK</p></div>
+</div>
+<aside>La metodología sigue las fases de PTES, con la guía de OWASP para la parte web. Para cada fase usé herramientas estándar: Nmap para reconocer, Kerbrute y ldapsearch para enumerar el dominio, Nessus y Burp para detectar, sqlmap e Impacket para confirmar el impacto, BloodHound para el movimiento lateral. Cada hallazgo se puntúa con CVSS 3.1 y se enlaza con MITRE ATT&CK.</aside>
+</section>
+<section data-n="4" id="numeros">
+<p class="eyebrow">Resultado</p>
+<h2>Diez hallazgos: el riesgo global es alto</h2>
+<div class="cards">
+<div class="card"><p class="stat crit">2</p><p class="stat-label crit">Críticos</p><p class="sub" style="margin-top:12px">CVSS 9,0 a 10</p></div>
+<div class="card"><p class="stat high">4</p><p class="stat-label high">Altos</p><p class="sub" style="margin-top:12px">CVSS 7,0 a 8,9</p></div>
+<div class="card"><p class="stat med">3</p><p class="stat-label med">Medios</p><p class="sub" style="margin-top:12px">CVSS 4,0 a 6,9</p></div>
+<div class="card"><p class="stat low">1</p><p class="stat-label low">Bajo</p><p class="sub" style="margin-top:12px">CVSS 0,1 a 3,9</p></div>
+</div>
+<p class="lead" style="margin-top:56px">Ninguno exige técnicas avanzadas: se corrigen con parches, configuración y políticas.</p>
+<aside>El resultado: diez hallazgos, dos críticos, cuatro altos, tres medios y uno bajo. El riesgo global es alto. Lo importante es que ninguno requiere técnicas avanzadas. Todo se resuelve con parches, cambios de configuración y políticas. Los críticos están en el portal de clientes y en el NAS.</aside>
+</section>
+<section data-n="5" id="tabla">
+<h2 style="margin-bottom:32px">Hallazgos ordenados por CVSS</h2>
+<table style="font-size:26px">
+<tr><th style="width:8%">ID</th><th style="width:54%">Hallazgo</th><th style="width:10%">CVSS</th><th style="width:14%">Severidad</th><th style="width:14%">Plazo</th></tr>
+<tr><td>F-01</td><td>Inyección SQL en el portal de clientes</td><td>9,8</td><td>Crítica</td><td>7 días</td></tr>
+<tr><td>F-02</td><td>Credenciales por defecto en el NAS</td><td>9,1</td><td>Crítica</td><td>48 horas</td></tr>
+<tr><td>F-03</td><td>Cuenta de servicio vulnerable a Kerberoasting</td><td>8,8</td><td>Alta</td><td>30 días</td></tr>
+<tr><td>F-04</td><td>Servidor de ficheros sin parche MS17-010</td><td>8,1</td><td>Alta</td><td>14 días</td></tr>
+<tr><td>F-05</td><td>Sin segmentación entre DMZ y red interna</td><td>7,6</td><td>Alta</td><td>60 días</td></tr>
+<tr><td>F-06</td><td>VPN y correo web sin segundo factor</td><td>7,4</td><td>Alta</td><td>30 días</td></tr>
+<tr><td>F-07</td><td>Acceso a albaranes ajenos (IDOR)</td><td>6,5</td><td>Media</td><td>30 días</td></tr>
+<tr><td>F-08</td><td>Contraseñas sin bloqueo de cuentas</td><td>5,9</td><td>Media</td><td>30 días</td></tr>
+<tr><td>F-09</td><td>TLS 1.0 activo y cabeceras ausentes</td><td>4,2</td><td>Media</td><td>90 días</td></tr>
+<tr><td>F-10</td><td>Versiones expuestas en banners</td><td>3,7</td><td>Baja</td><td>90 días</td></tr>
+</table>
+<aside>Esta es la tabla completa, ordenada por puntuación CVSS. No me detengo en cada fila: en las siguientes diapositivas explico cómo se encadenan los más importantes. Los plazos sugeridos van de 48 horas para el NAS a 90 días para el endurecimiento de TLS y banners. El informe completo incluye evidencia y remediación de cada uno.</aside>
+</section>
+<section data-n="6" id="cadena" class="dark">
+<p class="eyebrow">Cadena de ataque</p>
+<h2>Cuatro pasos de internet a administrador de dominio</h2>
+<div class="cards" style="gap:16px;align-items:stretch">
+<div class="card"><p class="sub" style="font-size:26px">Paso 1</p><h3>Web shell en la DMZ</h3><p>F-01 · inyección SQL en el portal</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="card"><p class="sub" style="font-size:26px">Paso 2</p><h3>Salto a la red interna</h3><p>F-05 sin segmentación y F-02 NAS con admin/admin</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="card"><p class="sub" style="font-size:26px">Paso 3</p><h3>Kerberoasting</h3><p>F-03 · contraseña de svc-backup recuperada en 9 minutos</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="card accent"><p class="sub" style="font-size:26px">Paso 4</p><h3>Administrador de dominio</h3><p>svc-backup está en Domain Admins: control total</p></div>
+</div>
+<p class="lead" style="margin-top:56px">Corregir F-01, F-05 o F-03 corta el recorrido.</p>
+<aside>Aquí está lo más valioso del ejercicio: los fallos no son aislados, se encadenan. Primero, una inyección SQL en el portal me da una web shell en la DMZ. Segundo, como no hay segmentación, desde la DMZ llego a la red interna y encuentro un NAS con admin/admin que filtra una cuenta de dominio. Tercero, hago Kerberoasting y recupero la contraseña de svc-backup en nueve minutos. Cuarto, esa cuenta es Domain Admin. Basta corregir un eslabón para cortar la cadena.</aside>
+</section>
+<section data-n="7" id="f01">
+<p class="eyebrow">Hallazgo crítico</p>
+<h2 style="margin-bottom:32px">F-01 · Inyección SQL en el portal</h2>
+<p class="tag">Crítica · CVSS 9,8</p>
+<div class="grid2" style="align-items:start">
+<div>
+<ul>
+<li><b>Causa:</b> el parámetro id_envio se concatena en la consulta, sin autenticación.</li>
+<li><b>Impacto:</b> lectura de toda la base de clientes y web shell por el privilegio FILE.</li>
+<li><b>Solución:</b> consultas preparadas, usuario sin FILE y WAF con reglas OWASP CRS.</li>
+</ul>
+</div>
+<p class="code">$ sqlmap -u "…/seguimiento.php?id_envio=1" --batch --dbs<br><br>[INFO] back-end DBMS: MySQL<br>available databases:<br>[*] nimbus_portal<br>[*] information_schema</p>
+</div>
+<aside>Primer hallazgo crítico. El parámetro id_envio del seguimiento de envíos se concatena en la consulta SQL, y no hace falta estar autenticado. Con sqlmap confirmé que la base de datos es MySQL y listé las bases. Además, el usuario de la base tenía el privilegio FILE, lo que permitió escribir una web shell de prueba. La solución es usar consultas preparadas, quitar FILE al usuario y poner un WAF como defensa adicional.</aside>
+</section>
+<section data-n="8" id="f03">
+<p class="eyebrow">Hallazgo alto</p>
+<h2 style="margin-bottom:32px">F-03 · Kerberoasting contra svc-backup</h2>
+<p class="tag" style="background:var(--high)">Alta · CVSS 8,8</p>
+<div class="grid2" style="align-items:start">
+<div>
+<ul>
+<li><b>Causa:</b> cuenta con SPN, contraseña débil y pertenencia a Domain Admins.</li>
+<li><b>Impacto:</b> control total del dominio nimbus.local.</li>
+<li><b>Solución:</b> cuentas gMSA, retirar Domain Admins y alertar de tickets con cifrado RC4.</li>
+</ul>
+</div>
+<p class="code">$ impacket-GetUserSPNs nimbus.local/usuario -request<br>$ hashcat -m 13100 hashes.txt rockyou.txt -r best64.rule<br><br>svc-backup : Verano2019!<br>(recuperada en 9 minutos)</p>
+</div>
+<aside>Segundo ejemplo, ya dentro de la red. Cualquier usuario del dominio puede pedir el ticket de servicio de una cuenta con SPN y descifrarlo sin conexión. La cuenta svc-backup tenía una contraseña débil y, además, estaba en Domain Admins sin necesitarlo. Con hashcat la recuperé en nueve minutos. La solución combina cuentas gestionadas con contraseñas largas, quitar privilegios innecesarios y detectar peticiones masivas de tickets.</aside>
+</section>
+<section data-n="9" id="otros">
+<p class="eyebrow">Otros hallazgos relevantes</p>
+<h2>Cuatro fallos que abren puertas</h2>
+<div class="grid2">
+<div class="card"><h3>F-02 · NAS con admin/admin</h3><p>Crítica, 9,1. Guarda copias de seguridad y un script con la contraseña de una cuenta de dominio.</p></div>
+<div class="card"><h3>F-04 · MS17-010</h3><p>Alta, 8,1. Windows Server 2008 R2 con SMBv1: verificado sin explotar el fallo.</p></div>
+<div class="card"><h3>F-05 · Red plana</h3><p>Alta, 7,6. Desde la DMZ se alcanzan SMB, RDP, LDAP y Kerberos de toda la red interna.</p></div>
+<div class="card"><h3>F-06 · Sin MFA</h3><p>Alta, 7,4. Un password spraying dio acceso a tres cuentas en VPN y correo web.</p></div>
+</div>
+<aside>Cuatro hallazgos más que explican por qué la cadena funciona. El NAS con credenciales por defecto, un servidor de ficheros sin el parche MS17-010 que verifiqué sin explotar, una red sin segmentación y la ausencia de segundo factor en VPN y correo. Un solo intento de password spraying dio acceso a tres cuentas.</aside>
+</section>
+<section data-n="10" id="plan" class="dark">
+<p class="eyebrow">Plan de remediación</p>
+<h2 style="margin-bottom:32px">Primero se corta la cadena, después se endurece</h2>
+<table style="font-size:28px">
+<tr><th style="width:18%">Plazo</th><th style="width:62%">Acción</th><th style="width:20%">Hallazgos</th></tr>
+<tr><td>48 horas</td><td>Cambiar credenciales del NAS y de svc-backup</td><td>F-02, F-03</td></tr>
+<tr><td>7 días</td><td>Consultas preparadas y quitar FILE al usuario de la base</td><td>F-01</td></tr>
+<tr><td>14 días</td><td>Parchear o aislar el servidor de ficheros</td><td>F-04</td></tr>
+<tr><td>30 días</td><td>MFA, gMSA, política de contraseñas y control de acceso a albaranes</td><td>F-03, F-06, F-07, F-08</td></tr>
+<tr><td>60 a 90 días</td><td>Segmentar la red; endurecer TLS, cabeceras y banners</td><td>F-05, F-09, F-10</td></tr>
+</table>
+<aside>El plan prioriza por reducción de riesgo y esfuerzo. En 48 horas se cambian las credenciales del NAS y de la cuenta de servicio. En una semana se corrige la inyección SQL. En dos semanas se parchea o aísla el servidor de ficheros. En un mes llegan MFA, cuentas gestionadas y la política de contraseñas. La segmentación de red es la que más tarda, hasta 60 días. Después conviene repetir las pruebas para confirmar que la cadena queda cortada.</aside>
+</section>
+<section data-n="11" id="conclusiones">
+<p class="eyebrow">Conclusiones</p>
+<h2>La exposición viene de la suma de fallos básicos</h2>
+<div class="grid2">
+<div class="card"><h3>Lo que muestra el ejercicio</h3><ul><li>Una consulta sin parametrizar, una red plana y una cuenta sobredimensionada bastan.</li><li>Los dos críticos se corrigen en horas o días.</li><li>No saltó ninguna alerta: falta detección.</li></ul></div>
+<div class="card"><h3>Limitaciones</h3><ul><li>Escenario ficticio: evidencias representativas, no de un cliente real.</li><li>Sin ingeniería social, seguridad física, Wi-Fi ni nube.</li><li>CVSS base, sin el entorno real de una empresa.</li></ul></div>
+</div>
+<aside>Para cerrar el análisis: la exposición de Nimbus no depende de una vulnerabilidad sofisticada, sino de la suma de fallos básicos. Y un detalle importante: durante las pruebas no saltó ninguna alerta, así que la detección es un hueco a trabajar. Quiero ser transparente con las limitaciones: el escenario es ficticio, no se evaluó ingeniería social ni la nube, y las puntuaciones CVSS son base.</aside>
+</section>
+<section data-n="12" id="cierre" class="dark" style="justify-content:center">
+<p class="eyebrow">Lo que demuestra este proyecto</p>
+<h1 style="font-size:88px">De la prueba técnica a un informe que la dirección puede usar</h1>
+<ul style="margin-top:56px;font-size:32px">
+<li>Reconocimiento, enumeración y explotación web y de Active Directory</li>
+<li>Puntuación CVSS y mapeo con MITRE ATT&amp;CK y OWASP</li>
+<li>Plan de remediación priorizado, explicado a técnicos y a dirección</li>
+</ul>
+<p class="sub" style="margin-top:64px;font-size:28px">Informe completo: vii7-text.github.io · Juan Luis Navarro Giménez · juanluisnavgi@gmail.com</p>
+<aside>Para terminar: este proyecto cubre el ciclo completo, desde reconocer la superficie hasta entregar un plan priorizado que entiendan tanto el equipo técnico como la dirección. Busco incorporarme a un equipo de SOC o pentesting. El informe completo está disponible en mi portfolio. Gracias, y quedo atento a preguntas.</aside>
+</section>
+</div></div>
+<div class="notes" id="notes" hidden><b>notas&gt;</b> <span id="ntext"></span></div>
+<nav class="ctrl" aria-label="Controles de la presentación">
+  <div class="grp"><a href="../../">cd ~</a><a href="informe.html" class="hide-s">./informe</a></div>
+  <div class="grp"><button type="button" id="prev" aria-label="Diapositiva anterior">←</button><span id="pos" aria-live="polite">1 / 1</span><button type="button" id="next" aria-label="Diapositiva siguiente">→</button></div>
+  <div class="grp"><button type="button" id="nbtn" aria-pressed="false">notas</button><button type="button" id="fs" class="hide-s">pantalla completa</button></div>
+</nav>
+<script>
+(function(){
+  var deck=document.getElementById('deck'), S=[].slice.call(deck.children), i=0;
+  var pos=document.getElementById('pos'), notes=document.getElementById('notes'), nt=document.getElementById('ntext'), nb=document.getElementById('nbtn');
+  function fit(){var st=document.querySelector('.stage');var r=Math.min(st.clientWidth/1920,st.clientHeight/1080);deck.style.transform='scale('+r+')';}
+  function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,k){s.classList.toggle('on',k===i);s.setAttribute('aria-hidden',k===i?'false':'true');});
+    pos.textContent=(i+1)+' / '+S.length;document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
+    var a=S[i].querySelector('aside');nt.textContent=a?a.textContent.trim():'(sin notas)';
+    if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));}
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  nb.onclick=function(){notes.hidden=!notes.hidden;nb.setAttribute('aria-pressed',String(!notes.hidden));};
+  document.getElementById('fs').onclick=function(){var d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen();};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(i+1);}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1);}else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);else if(e.key==='n'||e.key==='N')nb.click();else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();});
+  var x0=null;document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)show(i+(dx<0?1:-1));x0=null;});
+  window.addEventListener('resize',fit);window.addEventListener('hashchange',function(){var n=(parseInt(location.hash.slice(1),10)||1)-1;if(n!==i)show(n);});fit();show((parseInt(location.hash.slice(1),10)||1)-1);
+})();
+</script>
+</body>
+</html>

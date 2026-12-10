@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Informe de auditoría · Nimbus Logística · Juan Luis Navarro Giménez</title>
+<meta name="description" content="Informe de auditoría de ciberseguridad de caja gris sobre una empresa ficticia: 10 hallazgos con CVSS v3.1, cadena de ataque y plan de remediación.">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&display=swap">
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+.doc{max-width:78ch}
+.doc h1{font:400 clamp(34px,6vw,54px)/1.05 var(--disp);margin:6px 0 14px}
+.doc h2{font:700 19px var(--mono);margin:40px 0 12px;padding-top:14px;border-top:1px dashed var(--line)}
+.doc h2::before{content:"## ";color:var(--ps)}
+.doc h3{font:700 16px var(--mono);margin:30px 0 10px}
+.doc h3::before{content:"### ";color:var(--dim);font-weight:400}
+.doc p,.doc li{max-width:78ch}
+.doc ol,.doc ul{padding-left:24px;margin:0 0 14px}
+.doc li{margin-bottom:4px}
+.doc blockquote{margin:16px 0;padding:10px 16px;border:1px solid var(--line);background:var(--desk)}
+.doc blockquote p{margin:0}
+.doc code{font:400 .92em var(--mono);background:var(--desk);padding:0 4px}
+.doc pre{background:var(--desk);border:1px solid var(--line);padding:12px 14px;margin:8px 0 16px}
+.doc pre code{background:none;padding:0}
+.tw{overflow-x:auto;margin:8px 0 16px;max-width:100%}
+.doc table{border-collapse:collapse;font-size:13.5px;min-width:560px;width:100%}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--desk)}
+.doc td:first-child{white-space:nowrap}
+.toc{margin:6px 0 0;padding-left:24px}
+.meta-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;color:var(--dim)}
+.back{display:inline-block;margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="window">
+  <div class="bar"><span class="ttl">juanlu@portfolio: ~/proyectos/auditoria-nimbus</span><button type="button" id="theme-toggle" aria-label="Cambiar entre tema claro y oscuro">tema</button></div>
+  <main class="screen">
+    <a class="back" href="../../">cd ~</a>
+    <h2 class="cmd"><span class="ps" aria-hidden="true">juanlu@portfolio:~/proyectos/auditoria-nimbus$</span> cat informe.md</h2>
+    <p class="meta-row"><span>autor: Juan Luis Navarro Giménez</span><span>fecha: diciembre 2026</span><span>tipo: caja gris</span><span><a href="presentacion.html">./presentacion</a></span></p>
+    <nav aria-label="Índice"><p class="dim" style="margin:0">índice</p><ol class="toc"><li><a href="#resumen-ejecutivo">Resumen ejecutivo</a></li><li><a href="#alcance-y-reglas-de-enfrentamiento">Alcance y reglas de enfrentamiento</a></li><li><a href="#metodolog-a-y-herramientas">Metodología y herramientas</a></li><li><a href="#resumen-de-hallazgos">Resumen de hallazgos</a></li><li><a href="#cadena-de-ataque">Cadena de ataque</a></li><li><a href="#hallazgos-detallados">Hallazgos detallados</a></li><li><a href="#plan-de-remediaci-n">Plan de remediación</a></li><li><a href="#conclusiones-y-limitaciones">Conclusiones y limitaciones</a></li><li><a href="#referencias">Referencias</a></li></ol></nav>
+    <article class="doc">
+<h1 id="informe-de-auditor-a-de-ciberseguridad-nimbus-log-stica-s-l">Informe de auditoría de ciberseguridad: Nimbus Logística S.L.</h1>
+<p>Auditoría de caja gris sobre una empresa ficticia, realizada como proyecto de portfolio: 10 hallazgos (2 críticos, 4 altos, 3 medios, 1 bajo) que encadenan un acceso desde internet hasta el control del dominio.</p>
+<h2 id="resumen-ejecutivo">Resumen ejecutivo</h2>
+<p>El riesgo global de Nimbus Logística es <strong>alto</strong>: un atacante sin credenciales puede llegar desde internet a administrador del dominio en cuatro pasos, aprovechando una inyección SQL en el portal de clientes y una cuenta de servicio con contraseña débil.</p>
+<p>Se identificaron 10 vulnerabilidades: 2 críticas, 4 altas, 3 medias y 1 baja. Ninguna requiere técnicas avanzadas; todas se corrigen con parches, cambios de configuración o políticas.</p>
+<p>Las tres acciones que reducen más riesgo en menos tiempo:</p>
+<ol>
+<li>Parametrizar las consultas del portal de seguimiento y poner un WAF delante (F-01), en menos de 7 días.</li>
+<li>Cambiar las credenciales por defecto del NAS y aislarlo de la DMZ (F-02), en menos de 48 horas.</li>
+<li>Pasar las cuentas de servicio a gMSA con contraseñas largas y exigir MFA en VPN y correo web (F-03 y F-06), en menos de 30 días.</li>
+</ol>
+<blockquote>
+<p><strong>Aviso de transparencia:</strong> el escenario, la empresa y la red son ficticios y se han diseñado con fines formativos. Las IP usan rangos reservados para documentación (RFC 5737) y los dominios usan el sufijo <code>.example</code>.</p>
+</blockquote>
+<h2 id="alcance-y-reglas-de-enfrentamiento">Alcance y reglas de enfrentamiento</h2>
+<p>La auditoría cubre el perímetro expuesto y la red interna de la sede principal, con un enfoque de caja gris: el cliente facilitó un usuario estándar del dominio y la documentación básica de red.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Activo</th>
+<th>Dirección</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portal de clientes</td>
+<td>portal.nimbuslogistica.example (203.0.113.10)</td>
+<td>Seguimiento de envíos, aplicación PHP + MySQL</td>
+</tr>
+<tr>
+<td>Puerta de enlace VPN y correo web</td>
+<td>vpn.nimbuslogistica.example (203.0.113.11)</td>
+<td>Acceso remoto de empleados y OWA</td>
+</tr>
+<tr>
+<td>Red DMZ</td>
+<td>10.10.10.0/24</td>
+<td>Servidor web y base de datos del portal</td>
+</tr>
+<tr>
+<td>Red interna</td>
+<td>10.10.20.0/24</td>
+<td>Controlador de dominio, servidor de ficheros, NAS, puestos</td>
+</tr>
+<tr>
+<td>Dominio Active Directory</td>
+<td>nimbus.local</td>
+<td>Un bosque, un dominio, 85 usuarios</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Fuera de alcance:</strong> ataques de denegación de servicio, ingeniería social, acceso físico y sistemas de terceros (hosting del correo y ERP en la nube).</p>
+<p><strong>Reglas de enfrentamiento:</strong> ventana de pruebas de lunes a viernes, de 22:00 a 06:00; contacto de emergencia designado; no se extraen datos reales (solo se documentan pruebas de acceso con capturas recortadas); cualquier sistema inestable se notifica de inmediato.</p>
+<h2 id="metodolog-a-y-herramientas">Metodología y herramientas</h2>
+<p>El trabajo sigue las fases del estándar PTES, con la guía OWASP WSTG para la parte web y CVSS v3.1 para puntuar cada hallazgo.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Objetivo</th>
+<th>Herramientas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Reconocimiento</td>
+<td>Mapear activos y superficie expuesta</td>
+<td>Nmap, whois, subfinder, Shodan</td>
+</tr>
+<tr>
+<td>2. Enumeración</td>
+<td>Identificar servicios, versiones y usuarios</td>
+<td>Nmap NSE, enum4linux-ng, Kerbrute, ldapsearch</td>
+</tr>
+<tr>
+<td>3. Análisis de vulnerabilidades</td>
+<td>Detectar fallos conocidos y de lógica</td>
+<td>Nessus Essentials, Nikto, Burp Suite Community</td>
+</tr>
+<tr>
+<td>4. Explotación</td>
+<td>Confirmar el impacto real con el mínimo daño</td>
+<td>sqlmap, Metasploit, Impacket, Hydra</td>
+</tr>
+<tr>
+<td>5. Post-explotación</td>
+<td>Medir movimiento lateral y escalada</td>
+<td>BloodHound, CrackMapExec, Mimikatz (solo laboratorio)</td>
+</tr>
+<tr>
+<td>6. Informe</td>
+<td>Priorizar y proponer remediación</td>
+<td>CVSS v3.1, matriz MITRE ATT&amp;CK</td>
+</tr>
+</tbody>
+</table></div>
+<p>La severidad sigue el rango CVSS: crítica 9,0 a 10; alta 7,0 a 8,9; media 4,0 a 6,9; baja 0,1 a 3,9.</p>
+<h2 id="resumen-de-hallazgos">Resumen de hallazgos</h2>
+<p>Los dos hallazgos críticos están en el portal de clientes y en el NAS interno; los cuatro altos permiten escalar y moverse por la red.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Hallazgo</th>
+<th>Activo</th>
+<th>CVSS v3.1</th>
+<th>Severidad</th>
+<th>Plazo sugerido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F-01</td>
+<td>Inyección SQL en el seguimiento de envíos</td>
+<td>Portal de clientes</td>
+<td>9,8</td>
+<td>Crítica</td>
+<td>7 días</td>
+</tr>
+<tr>
+<td>F-02</td>
+<td>Credenciales por defecto en el NAS</td>
+<td>NAS 10.10.20.30</td>
+<td>9,1</td>
+<td>Crítica</td>
+<td>48 horas</td>
+</tr>
+<tr>
+<td>F-03</td>
+<td>Cuenta de servicio vulnerable a Kerberoasting</td>
+<td>Dominio nimbus.local</td>
+<td>8,8</td>
+<td>Alta</td>
+<td>30 días</td>
+</tr>
+<tr>
+<td>F-04</td>
+<td>Servidor de ficheros vulnerable a MS17-010</td>
+<td>10.10.20.15</td>
+<td>8,1</td>
+<td>Alta</td>
+<td>14 días</td>
+</tr>
+<tr>
+<td>F-05</td>
+<td>Sin segmentación entre DMZ y red interna</td>
+<td>Firewall perimetral</td>
+<td>7,6</td>
+<td>Alta</td>
+<td>60 días</td>
+</tr>
+<tr>
+<td>F-06</td>
+<td>VPN y correo web sin segundo factor</td>
+<td>vpn.nimbuslogistica.example</td>
+<td>7,4</td>
+<td>Alta</td>
+<td>30 días</td>
+</tr>
+<tr>
+<td>F-07</td>
+<td>Acceso directo a albaranes de otros clientes (IDOR)</td>
+<td>Portal de clientes</td>
+<td>6,5</td>
+<td>Media</td>
+<td>30 días</td>
+</tr>
+<tr>
+<td>F-08</td>
+<td>Política de contraseñas sin bloqueo de cuentas</td>
+<td>Dominio nimbus.local</td>
+<td>5,9</td>
+<td>Media</td>
+<td>30 días</td>
+</tr>
+<tr>
+<td>F-09</td>
+<td>TLS 1.0 activo y cabeceras de seguridad ausentes</td>
+<td>VPN y portal</td>
+<td>4,2</td>
+<td>Media</td>
+<td>90 días</td>
+</tr>
+<tr>
+<td>F-10</td>
+<td>Versiones de software expuestas en banners</td>
+<td>Portal de clientes</td>
+<td>3,7</td>
+<td>Baja</td>
+<td>90 días</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los vectores CVSS completos están en cada hallazgo y las puntuaciones se calcularon con la fórmula oficial de la versión 3.1.</p>
+<h2 id="cadena-de-ataque">Cadena de ataque</h2>
+<pre><code class="language-text">atacante en internet, sin credenciales
+   │
+   ▼
+1  web shell en la DMZ           F-01 inyección SQL + privilegio FILE        ATT&amp;CK T1190
+   │
+   ▼
+2  salto a la red interna        F-05 sin segmentación, F-02 NAS admin/admin  ATT&amp;CK T1021, T1078.001
+   │
+   ▼
+3  Kerberoasting                 F-03 svc-backup, contraseña en 9 minutos     ATT&amp;CK T1558.003
+   │
+   ▼
+4  administrador de dominio      svc-backup pertenece a Domain Admins
+</code></pre>
+<p>Corregir cualquiera de los eslabones F-01, F-05 o F-03 corta el recorrido. F-04 y F-06 ofrecen vías alternativas de entrada y movimiento.</p>
+<h2 id="hallazgos-detallados">Hallazgos detallados</h2>
+<p>Cada ficha incluye descripción, evidencia, impacto, remediación y referencias. Las evidencias son comandos y salidas resumidas del escenario simulado.</p>
+<h3 id="f-01-inyecci-n-sql-en-el-seguimiento-de-env-os">F-01 · Inyección SQL en el seguimiento de envíos</h3>
+<p><strong>Severidad:</strong> crítica · <strong>CVSS 9,8</strong> (<code>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code>) · <strong>Activo:</strong> portal.nimbuslogistica.example</p>
+<p><strong>Descripción.</strong> El parámetro <code>id_envio</code> de <code>/seguimiento.php</code> se concatena en la consulta SQL sin validar ni parametrizar. No requiere autenticación.</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash">curl -s &quot;https://portal.nimbuslogistica.example/seguimiento.php?id_envio=1'&quot;
+# You have an error in your SQL syntax; check the manual ... near ''' at line 1
+
+sqlmap -u &quot;https://portal.nimbuslogistica.example/seguimiento.php?id_envio=1&quot; --batch --dbs
+# [INFO] the back-end DBMS is MySQL
+# available databases: [nimbus_portal, information_schema]
+</code></pre>
+<p><strong>Impacto.</strong> Lectura de toda la base de datos de clientes y envíos. El usuario de base de datos tiene el privilegio <code>FILE</code>, lo que permitió escribir una web shell de prueba en la DMZ y obtener ejecución de comandos como <code>www-data</code>.</p>
+<p><strong>Remediación.</strong> Usar consultas preparadas (PDO con parámetros enlazados); crear un usuario de base de datos con los mínimos privilegios y sin <code>FILE</code>; validar la entrada; desplegar un WAF con reglas OWASP CRS como defensa adicional.</p>
+<p><strong>Referencias.</strong> CWE-89 · OWASP Top 10 2021 A03 · MITRE ATT&amp;CK T1190.</p>
+<h3 id="f-02-credenciales-por-defecto-en-el-nas">F-02 · Credenciales por defecto en el NAS</h3>
+<p><strong>Severidad:</strong> crítica · <strong>CVSS 9,1</strong> (<code>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N</code>) · <strong>Activo:</strong> NAS 10.10.20.30</p>
+<p><strong>Descripción.</strong> La interfaz de administración del NAS acepta <code>admin</code> / <code>admin</code>. Es accesible desde la DMZ por la falta de segmentación (F-05).</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash">hydra -C default-creds.txt https-get://10.10.20.30/
+# [443][http-get] host: 10.10.20.30  login: admin  password: admin
+</code></pre>
+<p><strong>Impacto.</strong> Acceso a las copias de seguridad de la empresa. Un script de respaldo contiene en texto claro la contraseña de un usuario estándar del dominio, que sirve de punto de partida para F-03.</p>
+<p><strong>Remediación.</strong> Cambiar de inmediato la contraseña por una larga y única; desactivar la cuenta <code>admin</code>; no guardar secretos en scripts (usar un gestor de secretos); aislar el NAS en una VLAN de almacenamiento accesible solo desde los servidores de copias.</p>
+<p><strong>Referencias.</strong> CWE-1392 · OWASP Top 10 2021 A07 · MITRE ATT&amp;CK T1078.001.</p>
+<h3 id="f-03-cuenta-de-servicio-vulnerable-a-kerberoasting">F-03 · Cuenta de servicio vulnerable a Kerberoasting</h3>
+<p><strong>Severidad:</strong> alta · <strong>CVSS 8,8</strong> (<code>AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H</code>) · <strong>Activo:</strong> dominio nimbus.local</p>
+<p><strong>Descripción.</strong> La cuenta <code>svc-backup</code> tiene un SPN registrado, una contraseña débil y pertenece al grupo Domain Admins sin necesitarlo. Cualquier usuario del dominio puede pedir su ticket de servicio y descifrarlo sin conexión.</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash">impacket-GetUserSPNs nimbus.local/usuario.estandar -request -outputfile hashes.txt
+hashcat -m 13100 hashes.txt rockyou.txt -r best64.rule
+# $krb5tgs$23$*svc-backup$NIMBUS.LOCAL$...:Verano2019!   (recuperada en 9 minutos)
+</code></pre>
+<p><strong>Impacto.</strong> Control total del dominio: acceso al controlador de dominio, a todos los equipos y a todos los datos.</p>
+<p><strong>Remediación.</strong> Retirar <code>svc-backup</code> de Domain Admins y darle solo los permisos de copia necesarios; migrar a cuentas gestionadas (gMSA) con contraseña de 120 caracteres rotada automáticamente; forzar cifrado AES para Kerberos; alertar de peticiones masivas de tickets (evento 4769 con cifrado RC4).</p>
+<p><strong>Referencias.</strong> CWE-521 · MITRE ATT&amp;CK T1558.003 · ISO 27001:2022 control 8.2.</p>
+<h3 id="f-04-servidor-de-ficheros-vulnerable-a-ms17-010">F-04 · Servidor de ficheros vulnerable a MS17-010</h3>
+<p><strong>Severidad:</strong> alta · <strong>CVSS 8,1</strong> (<code>AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H</code>) · <strong>Activo:</strong> 10.10.20.15</p>
+<p><strong>Descripción.</strong> El servidor de ficheros ejecuta Windows Server 2008 R2, sin soporte desde enero de 2020, con SMBv1 activo y sin el parche MS17-010 (CVE-2017-0144, EternalBlue).</p>
+<p><strong>Evidencia.</strong> Se verificó con un módulo de comprobación, sin explotar el fallo.</p>
+<pre><code class="language-bash">nmap -p445 --script smb-vuln-ms17-010 10.10.20.15
+# smb-vuln-ms17-010: VULNERABLE: Remote Code Execution vulnerability in Microsoft SMBv1
+</code></pre>
+<p><strong>Impacto.</strong> Ejecución remota de código como SYSTEM y propagación tipo gusano, como ocurrió con WannaCry.</p>
+<p><strong>Remediación.</strong> Migrar el servidor a una versión con soporte; mientras tanto, aplicar KB4012212, desactivar SMBv1 y limitar el puerto 445 a los equipos que lo necesitan.</p>
+<p><strong>Referencias.</strong> CVE-2017-0144 · OWASP Top 10 2021 A06 · MITRE ATT&amp;CK T1210.</p>
+<h3 id="f-05-sin-segmentaci-n-entre-la-dmz-y-la-red-interna">F-05 · Sin segmentación entre la DMZ y la red interna</h3>
+<p><strong>Severidad:</strong> alta · <strong>CVSS 7,6</strong> (<code>AV:A/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N</code>) · <strong>Activo:</strong> firewall perimetral</p>
+<p><strong>Descripción.</strong> Desde el servidor web de la DMZ se alcanzan los puertos SMB, RDP, LDAP y Kerberos de toda la red interna. El firewall solo filtra el tráfico entrante desde internet.</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash"># Desde el servidor web comprometido (10.10.10.5)
+nmap -Pn -p 88,389,445,3389 10.10.20.0/24 --open
+# 10.10.20.10 (DC): 88, 389, 445 abiertos
+# 10.10.20.15 (ficheros): 445, 3389 abiertos
+# 10.10.20.30 (NAS): 443 abierto
+</code></pre>
+<p><strong>Impacto.</strong> Un fallo en un sistema expuesto equivale a un acceso a toda la red interna.</p>
+<p><strong>Remediación.</strong> Política de denegación por defecto entre zonas; permitir solo web → base de datos por el puerto necesario; separar VLAN de servidores, usuarios y almacenamiento; registrar y revisar el tráfico denegado.</p>
+<p><strong>Referencias.</strong> MITRE ATT&amp;CK T1021 · ISO 27001:2022 control 8.22.</p>
+<h3 id="f-06-vpn-y-correo-web-sin-segundo-factor">F-06 · VPN y correo web sin segundo factor</h3>
+<p><strong>Severidad:</strong> alta · <strong>CVSS 7,4</strong> (<code>AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N</code>) · <strong>Activo:</strong> vpn.nimbuslogistica.example</p>
+<p><strong>Descripción.</strong> La VPN y Outlook Web aceptan solo usuario y contraseña. Combinado con F-08, tres cuentas quedaron comprometidas con un único intento de password spraying.</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash">kerbrute passwordspray -d nimbus.local usuarios.txt 'Nimbus2024!'
+# [+] VALID LOGIN: mgarcia@nimbus.local:Nimbus2024!
+# [+] VALID LOGIN: lruiz@nimbus.local:Nimbus2024!
+# [+] VALID LOGIN: tfernandez@nimbus.local:Nimbus2024!
+</code></pre>
+<p><strong>Impacto.</strong> Acceso remoto a la red interna y al correo con solo una contraseña filtrada o adivinada.</p>
+<p><strong>Remediación.</strong> Exigir MFA con aplicación de autenticación o llaves FIDO2 en VPN, OWA y cualquier acceso remoto; bloquear la autenticación heredada; alertar de inicios de sesión desde ubicaciones inusuales.</p>
+<p><strong>Referencias.</strong> CWE-308 · OWASP Top 10 2021 A07 · MITRE ATT&amp;CK T1133.</p>
+<h3 id="f-07-acceso-directo-a-albaranes-de-otros-clientes-idor">F-07 · Acceso directo a albaranes de otros clientes (IDOR)</h3>
+<p><strong>Severidad:</strong> media · <strong>CVSS 6,5</strong> (<code>AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code>) · <strong>Activo:</strong> portal de clientes</p>
+<p><strong>Descripción.</strong> <code>/albaran.php?num=</code> descarga el PDF del albarán sin comprobar que pertenezca al usuario autenticado. Los números son consecutivos.</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash">curl -b sesion.txt &quot;https://portal.nimbuslogistica.example/albaran.php?num=100234&quot;   # propio: 200
+curl -b sesion.txt &quot;https://portal.nimbuslogistica.example/albaran.php?num=100235&quot;   # de otro cliente: 200
+</code></pre>
+<p><strong>Impacto.</strong> Fuga de nombres, direcciones y mercancías de todos los clientes.</p>
+<p><strong>Remediación.</strong> Comprobar la propiedad del recurso en el servidor en cada petición; usar identificadores no predecibles (UUID); registrar accesos anómalos.</p>
+<p><strong>Referencias.</strong> CWE-639 · OWASP Top 10 2021 A01.</p>
+<h3 id="f-08-pol-tica-de-contrase-as-sin-bloqueo-de-cuentas">F-08 · Política de contraseñas sin bloqueo de cuentas</h3>
+<p><strong>Severidad:</strong> media · <strong>CVSS 5,9</strong> (<code>AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N</code>) · <strong>Activo:</strong> dominio nimbus.local</p>
+<p><strong>Descripción.</strong> Longitud mínima de 8 caracteres, sin umbral de bloqueo (<code>lockoutThreshold = 0</code>) y sin lista de contraseñas prohibidas. Facilita el password spraying y los ataques de fuerza bruta.</p>
+<p><strong>Impacto.</strong> Compromiso de cuentas con contraseñas previsibles (estación del año, año, nombre de empresa).</p>
+<p><strong>Remediación.</strong> Mínimo de 14 caracteres o frases de paso; bloqueo tras 10 intentos fallidos con ventana de 15 minutos; lista de contraseñas prohibidas (Entra Password Protection o similar).</p>
+<p><strong>Referencias.</strong> CWE-307 · MITRE ATT&amp;CK T1110.003.</p>
+<h3 id="f-09-tls-1-0-activo-y-cabeceras-de-seguridad-ausentes">F-09 · TLS 1.0 activo y cabeceras de seguridad ausentes</h3>
+<p><strong>Severidad:</strong> media · <strong>CVSS 4,2</strong> (<code>AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N</code>) · <strong>Activo:</strong> VPN y portal</p>
+<p><strong>Descripción.</strong> La puerta de enlace VPN admite TLS 1.0 y 1.1. El portal no envía <code>Strict-Transport-Security</code>, <code>Content-Security-Policy</code> ni <code>X-Frame-Options</code>, y la cookie de sesión carece de <code>Secure</code> y <code>HttpOnly</code>.</p>
+<p><strong>Evidencia.</strong></p>
+<pre><code class="language-bash">testssl.sh vpn.nimbuslogistica.example
+# TLS 1      offered (deprecated)
+# TLS 1.1    offered (deprecated)
+curl -sI https://portal.nimbuslogistica.example | grep -iE 'strict|content-security|x-frame'
+# (sin resultados)
+</code></pre>
+<p><strong>Impacto.</strong> Riesgo de degradación del cifrado, clickjacking y robo de la cookie de sesión.</p>
+<p><strong>Remediación.</strong> Permitir solo TLS 1.2 y 1.3; añadir las cabeceras de seguridad; marcar las cookies con <code>Secure</code>, <code>HttpOnly</code> y <code>SameSite=Lax</code>.</p>
+<p><strong>Referencias.</strong> CWE-327 · CWE-693 · OWASP Top 10 2021 A05.</p>
+<h3 id="f-10-versiones-de-software-expuestas-en-los-banners">F-10 · Versiones de software expuestas en los banners</h3>
+<p><strong>Severidad:</strong> baja · <strong>CVSS 3,7</strong> (<code>AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N</code>) · <strong>Activo:</strong> portal de clientes</p>
+<p><strong>Descripción.</strong> Las respuestas HTTP revelan <code>Apache/2.4.29 (Ubuntu)</code> y <code>PHP/7.2.24</code>, versiones sin soporte, lo que ayuda a elegir exploits.</p>
+<p><strong>Remediación.</strong> Ocultar versiones (<code>ServerTokens Prod</code>, <code>expose_php = Off</code>) y actualizar a versiones con soporte.</p>
+<p><strong>Referencias.</strong> CWE-200 · OWASP Top 10 2021 A05 · MITRE ATT&amp;CK T1592.</p>
+<h2 id="plan-de-remediaci-n">Plan de remediación</h2>
+<p>El plan ordena las acciones por reducción de riesgo y esfuerzo: primero se corta la cadena de ataque y después se endurece el entorno.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Plazo</th>
+<th>Acción</th>
+<th>Hallazgos</th>
+<th>Esfuerzo</th>
+<th>Responsable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 a 48 horas</td>
+<td>Cambiar credenciales del NAS y rotar la contraseña de <code>svc-backup</code></td>
+<td>F-02, F-03</td>
+<td>Bajo</td>
+<td>Sistemas</td>
+</tr>
+<tr>
+<td>0 a 7 días</td>
+<td>Parametrizar consultas y revocar <code>FILE</code> al usuario de base de datos</td>
+<td>F-01</td>
+<td>Medio</td>
+<td>Desarrollo</td>
+</tr>
+<tr>
+<td>0 a 14 días</td>
+<td>Parchear o aislar el servidor de ficheros y desactivar SMBv1</td>
+<td>F-04</td>
+<td>Medio</td>
+<td>Sistemas</td>
+</tr>
+<tr>
+<td>0 a 30 días</td>
+<td>Activar MFA en VPN y OWA; nueva política de contraseñas y bloqueo</td>
+<td>F-06, F-08</td>
+<td>Medio</td>
+<td>Sistemas</td>
+</tr>
+<tr>
+<td>0 a 30 días</td>
+<td>Migrar cuentas de servicio a gMSA y retirar privilegios de Domain Admins</td>
+<td>F-03</td>
+<td>Medio</td>
+<td>Sistemas</td>
+</tr>
+<tr>
+<td>0 a 30 días</td>
+<td>Validar la propiedad de los albaranes en el servidor</td>
+<td>F-07</td>
+<td>Bajo</td>
+<td>Desarrollo</td>
+</tr>
+<tr>
+<td>30 a 60 días</td>
+<td>Segmentar DMZ, servidores, usuarios y almacenamiento con denegación por defecto</td>
+<td>F-05</td>
+<td>Alto</td>
+<td>Redes</td>
+</tr>
+<tr>
+<td>30 a 90 días</td>
+<td>Endurecer TLS, cabeceras y banners; reevaluar con una prueba de verificación</td>
+<td>F-09, F-10</td>
+<td>Bajo</td>
+<td>Desarrollo y Redes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tras aplicar las correcciones se recomienda repetir las pruebas de F-01 a F-06 para confirmar que la cadena de ataque queda cortada.</p>
+<h2 id="conclusiones-y-limitaciones">Conclusiones y limitaciones</h2>
+<p>La exposición de Nimbus Logística no depende de una vulnerabilidad sofisticada sino de la suma de fallos básicos: una consulta sin parametrizar, una red plana y una cuenta de servicio sobredimensionada. Cortar un solo eslabón (por ejemplo, la segmentación) ya habría contenido el impacto de F-01.</p>
+<ul>
+<li>Los dos hallazgos críticos se corrigen en horas o días con coste casi nulo.</li>
+<li>Las medidas de mayor valor a medio plazo son la segmentación y el modelo de cuentas privilegiadas.</li>
+<li>La detección es un hueco común: no se activó ninguna alerta durante las pruebas, por lo que se recomienda un ejercicio posterior con el equipo de monitorización.</li>
+</ul>
+<p><strong>Limitaciones del ejercicio:</strong></p>
+<ul>
+<li>El escenario es ficticio y las evidencias son representativas, no capturas de un cliente real.</li>
+<li>No se evaluaron ingeniería social, seguridad física, Wi-Fi ni servicios en la nube.</li>
+<li>Las puntuaciones CVSS son base: no incluyen el entorno real de una empresa.</li>
+</ul>
+<h2 id="referencias">Referencias</h2>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://www.pentest-standard.org/">PTES: Penetration Testing Execution Standard</a></li>
+<li><a target="_blank" rel="noopener" href="https://owasp.org/www-project-web-security-testing-guide/">OWASP Web Security Testing Guide</a></li>
+<li><a target="_blank" rel="noopener" href="https://owasp.org/Top10/">OWASP Top 10 2021</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.first.org/cvss/v3.1/specification-document">FIRST: CVSS v3.1 Specification</a></li>
+<li><a target="_blank" rel="noopener" href="https://attack.mitre.org/">MITRE ATT&amp;CK</a></li>
+<li><a target="_blank" rel="noopener" href="https://cwe.mitre.org/">MITRE CWE</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010">Microsoft Security Bulletin MS17-010</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc5737">RFC 5737: direcciones IPv4 reservadas para documentación</a></li>
+</ul>
+    </article>
+    <p class="foot"><a href="../../">cd ~</a> · <a href="presentacion.html">./presentacion</a> · <a href="#">volver arriba</a></p>
+  </main>
+</div>
+</div>
+<script src="../../js/terminal.js"></script>
+</body>
+</html>
