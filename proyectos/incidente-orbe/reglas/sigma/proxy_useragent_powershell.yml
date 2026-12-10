@@ -1,0 +1,20 @@
+title: Descarga con el agente de usuario de PowerShell
+id: b7a2372c-a6cc-532a-ab7a-faa10ef99cd8
+status: experimental
+description: 'Petición web con el User-Agent de WindowsPowerShell: descarga directa desde un script.'
+references:
+    - https://attack.mitre.org/techniques/T1105/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: proxy
+detection:
+    selection:
+        c-useragent|contains: 'WindowsPowerShell'
+    condition: selection
+falsepositives:
+    - 'Scripts de administración que descargan paquetes: excluir destinos internos conocidos'
+level: medium

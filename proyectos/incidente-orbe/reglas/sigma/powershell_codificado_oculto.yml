@@ -1,0 +1,32 @@
+title: PowerShell con comando codificado y ventana oculta
+id: f00b7288-dfeb-55d2-bf08-546ea4cfcf24
+status: experimental
+description: 'PowerShell ejecutado con -EncodedCommand y la ventana oculta. Se usa para esconder el comando real.'
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.execution
+    - attack.defense-evasion
+    - attack.t1059.001
+    - attack.t1027
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_img:
+        Image|endswith: '\powershell.exe'
+    selection_enc:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -encodedcommand '
+            - ' -e '
+    selection_hidden:
+        CommandLine|contains:
+            - '-w hidden'
+            - '-windowstyle hidden'
+    condition: all of selection_*
+falsepositives:
+    - 'Herramientas de gestión que lanzan PowerShell codificado (SCCM, Intune): excluir por proceso padre'
+level: high

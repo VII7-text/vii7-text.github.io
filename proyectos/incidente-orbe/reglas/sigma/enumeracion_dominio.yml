@@ -1,0 +1,25 @@
+title: Enumeración de administradores y controladores de dominio
+id: 02d2699b-19d1-522c-9784-b07b32717d7a
+status: experimental
+description: 'Comandos de reconocimiento sobre grupos privilegiados y controladores de dominio.'
+references:
+    - https://attack.mitre.org/techniques/T1087/002/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.discovery
+    - attack.t1087.002
+    - attack.t1018
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains:
+            - 'group "Domain Admins"'
+            - 'nltest /dclist'
+            - 'nltest /domain_trusts'
+    condition: selection
+falsepositives:
+    - 'Administradores de sistemas haciendo diagnóstico'
+level: medium

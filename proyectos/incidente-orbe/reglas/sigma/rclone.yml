@@ -1,0 +1,25 @@
+title: Ejecución de rclone
+id: 98404cb5-d052-541e-871e-025165e5fd22
+status: experimental
+description: 'rclone sincroniza archivos con servicios en la nube. En un servidor sin uso autorizado indica exfiltración.'
+references:
+    - https://attack.mitre.org/techniques/T1567/002/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.exfiltration
+    - attack.t1567.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_img:
+        Image|endswith: '\rclone.exe'
+    selection_cmd:
+        CommandLine|contains|all:
+            - ' copy '
+            - '--config'
+    condition: 1 of selection_*
+falsepositives:
+    - 'Uso aprobado de rclone para copias en la nube: excluir por equipo y cuenta'
+level: high

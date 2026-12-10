@@ -1,0 +1,31 @@
+title: Office lanza una consola o intérprete de scripts
+id: dfd41e5b-6fc3-560f-af4f-f9ccccdf8286
+status: experimental
+description: 'Detecta Word, Excel o PowerPoint lanzando PowerShell, cmd, wscript o mshta. Patrón típico de macros maliciosas.'
+references:
+    - https://attack.mitre.org/techniques/T1204/002/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.execution
+    - attack.t1204.002
+    - attack.t1059.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        ParentImage|endswith:
+            - '\WINWORD.EXE'
+            - '\EXCEL.EXE'
+            - '\POWERPNT.EXE'
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\cmd.exe'
+            - '\wscript.exe'
+            - '\mshta.exe'
+    condition: selection
+falsepositives:
+    - 'Complementos de Office que automatizan tareas con scripts (raro; revisar y excluir por ruta)'
+level: high

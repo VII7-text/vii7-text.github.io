@@ -1,0 +1,26 @@
+title: Acceso completo a la memoria de LSASS
+id: 54bbd4c6-c6b5-574b-8e39-7dab9907c90a
+status: experimental
+description: 'Un proceso abre LSASS con todos los permisos (0x1FFFFF). Lo hacen las herramientas de robo de credenciales.'
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess: '0x1FFFFF'
+    filter_av:
+        SourceImage|startswith:
+            - 'C:\Program Files\Windows Defender\'
+            - 'C:\ProgramData\Microsoft\Windows Defender\'
+    condition: selection and not filter_av
+falsepositives:
+    - 'Antivirus o EDR de terceros: añadir su ruta al filtro'
+level: high

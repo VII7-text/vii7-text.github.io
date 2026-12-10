@@ -1,0 +1,22 @@
+title: Persistencia en clave Run apuntando a AppData
+id: 9a4e3b2b-70f4-50d7-82b6-9ed4ae6a9287
+status: experimental
+description: 'Se crea un valor en una clave Run que ejecuta un binario desde el perfil del usuario.'
+references:
+    - https://attack.mitre.org/techniques/T1547/001/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    product: windows
+    category: registry_set
+detection:
+    selection:
+        TargetObject|contains: '\CurrentVersion\Run\'
+        Details|contains: '\AppData\'
+    condition: selection
+falsepositives:
+    - 'Aplicaciones legítimas que se instalan en el perfil (Teams, Spotify): mantener una lista de exclusiones'
+level: medium

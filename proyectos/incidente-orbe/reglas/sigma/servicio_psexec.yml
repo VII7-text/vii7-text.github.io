@@ -1,0 +1,24 @@
+title: Instalación del servicio de PsExec
+id: e126086c-e63a-576b-b60b-7e62c7b1de6f
+status: experimental
+description: 'Se instala el servicio PSEXESVC, señal de ejecución remota con PsExec.'
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        EventID: 7045
+        ServiceName: 'PSEXESVC'
+    condition: selection
+falsepositives:
+    - 'Administradores que usan PsExec de forma legítima: correlacionar con la cuenta y el origen'
+level: medium

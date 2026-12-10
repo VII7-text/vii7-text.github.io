@@ -1,0 +1,16 @@
+tipo,valor,contexto,primera_vez,ultima_vez
+remitente,facturas@proveedor-metal.example,Correo de phishing: Factura pendiente 2026-1187,2026-11-17T08:52:31.000Z,2026-11-17T08:52:31.000Z
+adjunto,Factura_2026-1187.docm,Documento con macros recibido por correo,2026-11-17T08:52:31.000Z,2026-11-17T08:52:31.000Z
+sha256,9f2c4e7a1b3d5f6081a2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e,Hash del adjunto Factura_2026-1187.docm,2026-11-17T08:52:31.000Z,2026-11-17T08:52:31.000Z
+url,http://cdn-update.example/s.ps1,Descarga de la primera fase (PowerShell decodificado),2026-11-17T09:14:06.000Z,2026-11-17T09:14:06.000Z
+dominio,cdn-update.example,Mando y control / descarga,2026-11-17T09:14:07.000Z,2026-11-17T11:19:06.000Z
+ip,203.0.113.45,Resuelve cdn-update.example,2026-11-17T09:14:07.000Z,2026-11-17T11:19:06.000Z
+fichero,C:\Users\lortega\AppData\Roaming\Microsoft\updsvc.exe,Creado en PC-ADM-07 por C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,2026-11-17T09:14:41.000Z,2026-11-17T09:14:41.000Z
+sha256,4b1d6e0c9a7f3e2d1c0b9a8f7e6d5c4b3a2918f7e6d5c4b3a291807f6e5d4c3b,Binario updsvc.exe,2026-11-17T09:14:44.000Z,2026-11-17T09:14:44.000Z
+fichero,C:\Users\Public\d.dmp,Creado en PC-ADM-07 por C:\Windows\System32\rundll32.exe,2026-11-17T09:46:55.000Z,2026-11-17T09:46:55.000Z
+fichero,C:\ProgramData\7za.exe,Creado en SRV-FILES01 por System,2026-11-17T10:06:02.000Z,2026-11-17T10:06:02.000Z
+fichero,C:\ProgramData\rclone.exe,Creado en SRV-FILES01 por System,2026-11-17T10:06:05.000Z,2026-11-17T10:06:05.000Z
+fichero,C:\ProgramData\rc.conf,Creado en SRV-FILES01 por System,2026-11-17T10:06:08.000Z,2026-11-17T10:06:08.000Z
+fichero,C:\ProgramData\bk.7z,Creado en SRV-FILES01 por C:\ProgramData\7za.exe,2026-11-17T10:36:50.000Z,2026-11-17T10:36:50.000Z
+dominio,files-share.example,Destino de la exfiltración,2026-11-17T10:38:05.000Z,2026-11-17T10:52:16.000Z
+ip,198.51.100.23,Resuelve files-share.example,2026-11-17T10:38:05.000Z,2026-11-17T10:52:16.000Z

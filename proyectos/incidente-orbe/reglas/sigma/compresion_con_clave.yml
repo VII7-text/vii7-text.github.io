@@ -1,0 +1,28 @@
+title: Compresión con contraseña desde ProgramData
+id: 5f936335-3c2a-528a-ae43-35ce88c55b40
+status: experimental
+description: 'Un compresor ejecutado desde ProgramData crea un archivo cifrado. Preparación habitual antes de exfiltrar.'
+references:
+    - https://attack.mitre.org/techniques/T1560/001/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.collection
+    - attack.t1560.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_img:
+        Image|endswith:
+            - '\7za.exe'
+            - '\7z.exe'
+            - '\rar.exe'
+    selection_pass:
+        CommandLine|contains: ' -p'
+    selection_path:
+        CommandLine|contains: '\ProgramData\'
+    condition: all of selection_*
+falsepositives:
+    - 'Copias de seguridad manuales con compresión cifrada'
+level: high

@@ -1,0 +1,23 @@
+title: Volcado de LSASS con comsvcs.dll
+id: 1bf6cd70-ea6a-51a7-afcc-17947f5b16e7
+status: experimental
+description: 'Uso de rundll32 y la función MiniDump de comsvcs.dll para volcar la memoria de un proceso, normalmente LSASS.'
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Juan Luis Navarro Giménez
+date: 2026-12-10
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        CommandLine|contains|all:
+            - 'comsvcs'
+            - 'MiniDump'
+    condition: selection
+falsepositives:
+    - 'Ninguno conocido'
+level: critical

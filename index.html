@@ -44,7 +44,7 @@
     <section id="proyectos">
       <h2 class="cmd"><span class="ps" aria-hidden="true">juanlu@portfolio:~$</span> ls -l proyectos/</h2>
       <div class="out">
-        <p class="dim" style="margin-bottom:6px">total 1</p>
+        <p class="dim" style="margin-bottom:6px">total 2</p>
 
         <!-- ===== PROYECTO: copia este bloque <details> entero para añadir otro ===== -->
         <details class="proj" data-slug="auditoria-nimbus" open>
@@ -83,6 +83,29 @@
             </ul>
           </div>
         </details>
+
+        <!-- ===== PROYECTO: incidente-orbe ===== -->
+        <details class="proj" data-slug="incidente-orbe">
+          <summary><span class="perm">drwxr-xr-x</span><span class="date">dic 2026</span><span class="fname">incidente-orbe/</span><span class="tag">soc · respuesta a incidentes</span></summary>
+          <div class="readme">
+            <h3>README.md</h3>
+            <p>Investigación de un incidente con datos sintéticos: un correo con macro lleva al atacante de un puesto de administración al servidor de ficheros, de donde saca 2,41 GB. Reconstruyo el ataque a partir de 1.029 eventos de Windows, Sysmon, proxy y correo.</p>
+            <h3>Resultado</h3>
+            <div class="bars" role="img" aria-label="14 alertas, 15 indicadores de compromiso, 10 reglas Sigma propias">
+              <span>alertas</span><span>14</span>
+              <span>IOC</span><span>15</span>
+              <span>reglas</span><span>10 Sigma + 2 correlaciones</span>
+              <span>detección</span><span>09:14 con las reglas nuevas, 1 h 30 min antes que la regla que había</span>
+            </div>
+            <h3>Stack</h3>
+            <p>sysmon · sigma · python · mitre att&amp;ck · splunk spl · nist sp 800-61</p>
+            <ul class="links">
+              <li><a href="https://vii7-text.github.io/proyectos/incidente-orbe/informe.html">./informe</a></li>
+              <li><a href="https://github.com/VII7-text/vii7-text.github.io/tree/main/proyectos/incidente-orbe" target="_blank" rel="noopener">./codigo-y-datos</a></li>
+            </ul>
+          </div>
+        </details>
+        <!-- ===== FIN DEL PROYECTO ===== -->
       </div>
     </section>
 
