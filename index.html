@@ -44,7 +44,7 @@
     <section id="proyectos">
       <h2 class="cmd"><span class="ps" aria-hidden="true">juanlu@portfolio:~$</span> ls -l proyectos/</h2>
       <div class="out">
-        <p class="dim" style="margin-bottom:6px">total 2</p>
+        <p class="dim" style="margin-bottom:6px">total 3</p>
 
         <!-- ===== PROYECTO: copia este bloque <details> entero para añadir otro ===== -->
         <details class="proj" data-slug="auditoria-nimbus" open>
@@ -102,6 +102,37 @@
             <ul class="links">
               <li><a href="https://vii7-text.github.io/proyectos/incidente-orbe/informe.html">./informe</a></li>
               <li><a href="https://github.com/VII7-text/vii7-text.github.io/tree/main/proyectos/incidente-orbe" target="_blank" rel="noopener">./codigo-y-datos</a></li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- ===== PROYECTO: riftpocket ===== -->
+        <details class="proj" data-slug="riftpocket">
+          <summary><span class="perm">drwxr-xr-x</span><span class="date">dic 2026</span><span class="fname">riftpocket/</span><span class="tag">app android · ci/cd · privacy by design</span></summary>
+          <div class="readme">
+            <h3>README.md</h3>
+            <p>App Android gratuita para jugadores del juego de cartas Riftbound: marcador de partidas, colección, escáner de cartas con cámara y creador de mazos que valida las reglas oficiales. La llevo de principio a fin, desde los requisitos y el CI/CD hasta la publicación en Google Play y el registro ante Riot Games.</p>
+            <h3>Seguridad por diseño</h3>
+            <div class="bars" role="img" aria-label="Clave de API fuera del APK, cero datos personales, reconocimiento de texto en el dispositivo, permisos mínimos">
+              <span>secretos</span><span>clave de API fuera del APK, tras un servidor propio (en implantación)</span>
+              <span>datos</span><span>sin cuentas ni analítica; todo en el dispositivo</span>
+              <span>cámara</span><span>OCR en el móvil; las fotos no se suben</span>
+              <span>permisos</span><span>mínimo privilegio (cámara + internet)</span>
+            </div>
+            <h3>Pipeline</h3>
+<pre aria-label="Pipeline de GitHub Actions: instalar dependencias, sincronizar el proyecto Android, compilar con Gradle y publicar el APK">git push
+   │
+   ▼
+npm ci → npm run sync → gradlew assembleDebug
+   │
+   ▼
+artefacto RiftPocket.apk</pre>
+            <h3>Stack</h3>
+            <p>javascript · capacitor · android · github actions · ml kit · indexeddb</p>
+            <ul class="links">
+              <li><a href="https://vii7-text.github.io/proyectos/riftpocket/">./caso-de-estudio</a></li>
+              <li><a href="https://github.com/VII7-text/riftpocket" target="_blank" rel="noopener">./codigo</a></li>
+              <li><a href="https://vii7-text.github.io/riftpocket/" target="_blank" rel="noopener">./web-de-la-app</a></li>
             </ul>
           </div>
         </details>
