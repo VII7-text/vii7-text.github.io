@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiftPocket · Caso de estudio · vii7-text</title>
+<meta name="description" content="RiftPocket: app Android para jugadores de Riftbound. Caso de estudio: CI/CD con GitHub Actions, privacidad por diseño, gestión segura de claves de API y cumplimiento de licencias.">
+<style>
+  :root { --bg:#0b0f14; --panel:#121923; --line:#223044; --text:#e6ebf2; --muted:#8a99ad; --accent:#2ee6a6; --accent2:#c8aa6e; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 28px 20px 70px; }
+  .back { font-size: 14px; }
+  header { display: flex; gap: 18px; align-items: center; margin: 26px 0 10px; }
+  header img { width: 72px; height: 72px; border-radius: 16px; border: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 34px; line-height: 1.1; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  .tags span { font: 600 12px ui-monospace, Consolas, monospace; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); background: rgba(46,230,166,.06); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+  .links a { text-decoration: none; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  h2 { margin: 42px 0 12px; font-size: 22px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { margin: 22px 0 6px; font-size: 17px; color: var(--accent2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .card b { display: block; margin-bottom: 4px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .shots figure { margin: 0; } .shots img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .shots figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  code { font: 14px ui-monospace, Consolas, monospace; background: #0f151e; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); }
+  pre { background: #0f151e; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  ul li { margin: 3px 0; }
+  .note { padding: 14px 16px; border-left: 3px solid var(--accent2); background: var(--panel); border-radius: 8px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Volver al portfolio</a>
+
+  <header>
+    <img src="img/icon.png" alt="Icono de RiftPocket">
+    <div>
+      <h1>RiftPocket</h1>
+      <p class="sub">App Android para jugadores del juego de cartas Riftbound · Diciembre 2026</p>
+    </div>
+  </header>
+
+  <div class="tags">
+    <span>Android</span><span>Capacitor</span><span>JavaScript</span><span>GitHub Actions</span><span>CI/CD</span><span>Privacy by design</span><span>Gestión de secretos</span><span>ML Kit</span><span>IndexedDB</span>
+  </div>
+  <div class="links">
+    <a href="https://github.com/VII7-text/riftpocket">Código en GitHub</a>
+    <a href="https://vii7-text.github.io/riftpocket/">Web del proyecto</a>
+    <a href="https://vii7-text.github.io/riftpocket/privacy.html">Política de privacidad</a>
+  </div>
+
+  <h2>Resumen</h2>
+  <p>RiftPocket es una app Android gratuita para jugadores de Riftbound, el juego de cartas físico de League of Legends. Reúne en el móvil un marcador de partidas, una colección de cartas, un escáner con cámara y un creador de mazos que valida las reglas oficiales.</p>
+  <p>Llevé el proyecto de principio a fin: definí los requisitos, organicé el repositorio, monté la compilación automática del APK en GitHub Actions, probé y depuré cada versión en un móvil real y estoy llevando la publicación en Google Play, empezando por el registro de la app ante Riot Games.</p>
+
+  <h2>Funcionalidades</h2>
+  <div class="grid">
+    <div class="card"><b>Marcador de partidas</b><p>Pantalla dividida cara a cara, puntos por conquista o hold, turnos, reloj de ronda que persiste entre partidas, moneda animada e historial de puntos por turno.</p></div>
+    <div class="card"><b>Colección</b><p>Base de unas 1.500 cartas descargada una vez y usable sin conexión. Filtros por expansión, tipo y dominio, y recuento de copias normales y foil.</p></div>
+    <div class="card"><b>Escáner de cartas</b><p>Escáner de documentos y reconocimiento de texto de Google ML Kit en el dispositivo. Identifica la carta por su código de colección y por su nombre, con verificación cruzada.</p></div>
+    <div class="card"><b>Creador de mazos</b><p>Valida las reglas oficiales: 40 cartas, máximo 3 copias, 12 runas, 3 campos, banquillo de hasta 10 y lista de cartas prohibidas. Importa y exporta en el formato de texto de la comunidad.</p></div>
+  </div>
+
+  <div class="shots" style="margin-top:18px">
+    <figure><img src="img/marcador.jpg" alt=""><figcaption>Marcador</figcaption></figure>
+    <figure><img src="img/historial.jpg" alt=""><figcaption>Historial por turnos</figcaption></figure>
+    <figure><img src="img/coleccion.jpg" alt=""><figcaption>Colección</figcaption></figure>
+    <figure><img src="img/escaner.jpg" alt=""><figcaption>Escáner</figcaption></figure>
+    <figure><img src="img/mazo.jpg" alt=""><figcaption>Mazos</figcaption></figure>
+  </div>
+
+  <h2>Seguridad y privacidad por diseño</h2>
+  <p>Las decisiones de seguridad se tomaron desde el principio, no al final:</p>
+  <table>
+    <tr><th>Riesgo</th><th>Medida aplicada</th></tr>
+    <tr><td>Exposición de la clave de la API de Riot</td><td>La clave nunca va dentro del APK, porque se puede extraer descompilándolo. Diseño con un servidor intermedio que guarda la clave, llama a la API y sirve los datos ya cacheados a la app (en implantación tras la aprobación de Riot).</td></tr>
+    <tr><td>Recogida innecesaria de datos personales</td><td>Sin cuentas, sin analítica y sin publicidad. Colección, mazos y partidas se guardan solo en el almacenamiento privado del dispositivo (IndexedDB).</td></tr>
+    <tr><td>Fuga de imágenes de la cámara</td><td>El reconocimiento de texto se hace en el propio móvil con ML Kit; las fotos no se suben ni se conservan.</td></tr>
+    <tr><td>Permisos excesivos</td><td>Mínimo privilegio: solo cámara e internet. El permiso de almacenamiento se limita a Android 9 o anterior con <code>maxSdkVersion="29"</code>.</td></tr>
+    <tr><td>Contenido remoto manipulado</td><td>La lista de cartas prohibidas se descarga de un JSON del repositorio y se valida antes de aplicarla. Si falla, se usa la última copia buena guardada.</td></tr>
+    <tr><td>Inyección de HTML</td><td>Los textos que llegan de la API se convierten a texto plano antes de mostrarse; nunca se insertan como HTML.</td></tr>
+  </table>
+
+  <h2>CI/CD con GitHub Actions</h2>
+  <p>Cada <code>git push</code> compila el APK en un servidor de GitHub, sin depender de un Android Studio local. El flujo instala dependencias con <code>npm ci</code>, prepara los recursos sin conexión, sincroniza el proyecto Android, acepta las licencias del SDK, compila con Gradle y publica el APK como artefacto descargable.</p>
+<pre>checkout → setup-node 24 → npm ci → npm run sync (recursos + Capacitor)
+→ setup-java 21 → licencias SDK → ./gradlew assembleDebug → artefacto RiftPocket.apk</pre>
+  <h3>Incidencias resueltas</h3>
+  <ul>
+    <li><b>Fallo de <code>setup-android</code> en el runner:</b> el SDK ya venía preinstalado en la imagen de Ubuntu. Lo sustituí por la aceptación de licencias con el <code>sdkmanager</code> existente.</li>
+    <li><b>Ruta de script inexistente en el build:</b> el diagnóstico del historial de commits mostró una subida con la estructura de carpetas aplanada. Se corrigió la estructura y se relanzó el workflow sobre el commit correcto.</li>
+    <li><b>Desajuste de dependencias:</b> el <code>package.json</code> nuevo y un script antiguo referenciaban fuentes distintas. Lo detecté comparando el repositorio, archivo por archivo, con el estado esperado.</li>
+  </ul>
+
+  <h2>Cumplimiento y licencias</h2>
+  <ul>
+    <li>Registro del producto en el portal de desarrolladores de Riot Games, conforme a su política para herramientas de Riftbound.</li>
+    <li>Aviso legal obligatorio («Legal Jibber Jabber») visible al abrir la app y en Ajustes.</li>
+    <li>Política de privacidad pública y web del proyecto con los flujos de uso.</li>
+    <li>Sin funciones que la política prohíbe: ni simulación de partidas, ni rankings, ni estadísticas de metajuego, ni anuncios.</li>
+  </ul>
+
+  <h2>Lo que aprendí</h2>
+  <ul>
+    <li>Diagnosticar fallos de un pipeline de CI a partir de sus logs y del historial de commits.</li>
+    <li>Tratar las claves de API como secretos: nunca en el cliente y siempre detrás de un servidor propio.</li>
+    <li>Aplicar mínimo privilegio y minimización de datos en una app real.</li>
+    <li>Leer y cumplir políticas de terceros (Riot Games y Google Play) antes de distribuir software.</li>
+  </ul>
+
+  <p class="note">Desarrollado con apoyo de un asistente de IA (Claude) para generar y revisar el código. Mi trabajo: definir los requisitos, tomar las decisiones de diseño y seguridad, montar el repositorio y el CI/CD, probar en dispositivo real, diagnosticar los fallos y llevar el proceso de publicación.<br><br>RiftPocket was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
+</div>
+</body>
+</html>
